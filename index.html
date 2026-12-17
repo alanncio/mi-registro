@@ -1,156 +1,931 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Registro</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Mi Registro — Entrenamientos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
+    /* Ajustes suaves para evitar saltos táctiles en móviles */
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      margin: 0;
-      padding: 16px;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
     }
-    .card {
-      background: #1e293b;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      margin-top: 10px;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-    input, select, button {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      font-size: 1rem;
-    }
-    input, select {
-      background: #0f172a;
-      color: #f8fafc;
-    }
-    button {
-      margin-top: 14px;
-      background: #38bdf8;
-      color: #0f172a;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-    .registro {
-      border-bottom: 1px solid #334155;
-      padding: 10px 0;
-    }
-    .registro:last-child {
-      border-bottom: none;
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.6;
     }
   </style>
 </head>
-<body>
-  <h2>Mi Registro</h2>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Contenedor principal centrado y adaptado a móviles -->
+  <div class="max-w-xl mx-auto px-4 pb-24 pt-5">
+    <!-- Encabezado de la aplicación -->
+    <header class="mb-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Guardado automático local
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Mi Registro</h1>
+          <p class="text-sm text-slate-400">Anota series, repeticiones o segundos en el momento.</p>
+        </div>
+        <button
+          id="btn-toggle-new-exercise"
+          type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] border border-slate-700 text-sm font-semibold text-slate-100 transition"
+          aria-expanded="false"
+          aria-controls="new-exercise-panel"
+        >
+          <span class="text-emerald-400 text-base leading-none">+</span>
+          <span>Nuevo</span>
+        </button>
+      </div>
 
-  <div class="card">
-    <label for="ejercicio">Ejercicio</label>
-    <input id="ejercicio" type="text" value="Parado de manos en la muralla">
+      <!-- Aviso breve para agregar a pantalla de inicio -->
+      <div class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800/90 text-xs text-slate-400 flex items-start gap-2.5">
+        <span class="text-emerald-400 font-bold mt-0.5">i</span>
+        <p>
+          Funciona sin internet en tu navegador. Para usarlo como app, abre el menú de tu celular y toca <strong class="text-slate-200">"Agregar a pantalla de inicio"</strong>.
+        </p>
+      </div>
+    </header>
 
-    <label for="tipo">Medir por</label>
-    <select id="tipo">
-      <option value="segundos">Tiempo (segundos)</option>
-      <option value="repeticiones">Repeticiones</option>
-    </select>
+    <!-- Panel colapsable para crear un nuevo ejercicio personalizado -->
+    <section
+      id="new-exercise-panel"
+      class="hidden mb-5 p-4 rounded-2xl bg-slate-900 border border-slate-800 shadow-lg"
+    >
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-white">Crear ejercicio personalizado</h2>
+        <button
+          id="btn-close-new-exercise"
+          type="button"
+          class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg"
+        >
+          Cerrar
+        </button>
+      </div>
+      <form id="new-exercise-form" class="space-y-3">
+        <div>
+          <label for="new-exercise-name" class="block text-xs font-medium text-slate-300 mb-1">
+            Nombre del ejercicio
+          </label>
+          <input
+            id="new-exercise-name"
+            type="text"
+            required
+            maxlength="60"
+            placeholder="Ej. L-sit en paralelas o Fondos"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+        <div>
+          <span class="block text-xs font-medium text-slate-300 mb-1.5">Tipo de medición predeterminada</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              data-new-metric="reps"
+              class="new-metric-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition bg-emerald-500/15 border-emerald-400 text-emerald-300"
+            >
+              Repeticiones
+            </button>
+            <button
+              type="button"
+              data-new-metric="seconds"
+              class="new-metric-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-600"
+            >
+              Tiempo (seg)
+            </button>
+          </div>
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm transition"
+        >
+          Guardar ejercicio
+        </button>
+      </form>
+    </section>
 
-    <label for="cantidad">Cantidad (segundos o repeticiones)</label>
-    <input id="cantidad" type="number" min="1" value="30">
+    <!-- Formulario principal de registro rápido de serie/ejercicio -->
+    <section class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl mb-6">
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 class="text-base font-semibold text-white">Registrar ahora</h2>
+        <span id="current-date-badge" class="text-xs text-slate-400 font-medium"></span>
+      </div>
 
-    <label for="series">Series</label>
-    <input id="series" type="number" min="1" value="3">
+      <form id="log-form" class="space-y-4">
+        <!-- Selector de ejercicio -->
+        <div>
+          <label for="exercise-select" class="block text-xs font-medium text-slate-300 mb-1.5">
+            Ejercicio
+          </label>
+          <select
+            id="exercise-select"
+            class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-sm font-medium text-white focus:outline-none focus:border-emerald-400"
+          ></select>
+        </div>
 
-    <button id="guardarBtn" type="button">Guardar registro</button>
-  </div>
+        <!-- Selector de modo: Repeticiones vs Tiempo (seg) -->
+        <div>
+          <span class="block text-xs font-medium text-slate-300 mb-1.5">
+            ¿Cómo quieres anotar este registro?
+          </span>
+          <div class="grid grid-cols-2 gap-2.5" role="group" aria-label="Tipo de registro">
+            <button
+              id="mode-reps-btn"
+              type="button"
+              class="py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2"
+            >
+              <span>Repeticiones</span>
+            </button>
+            <button
+              id="mode-seconds-btn"
+              type="button"
+              class="py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2"
+            >
+              <span>Tiempo (seg)</span>
+            </button>
+          </div>
+        </div>
 
-  <div class="card">
-    <h3>Historial</h3>
-    <div id="historial"></div>
+        <!-- Series y cantidad (Repeticiones o Segundos) -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sets-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Series (sets)
+            </label>
+            <input
+              id="sets-input"
+              type="number"
+              min="1"
+              max="100"
+              step="1"
+              value="1"
+              required
+              class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-base font-semibold text-white focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div>
+            <label id="amount-label" for="amount-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+              Repeticiones
+            </label>
+            <input
+              id="amount-input"
+              type="number"
+              min="1"
+              max="10000"
+              step="1"
+              required
+              placeholder="Ej. 12"
+              class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-base font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+
+        <!-- Atajos rápidos para sumar o ajustar valor según el modo -->
+        <div id="quick-increment-bar" class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400 mr-1">Ajuste rápido:</span>
+          <!-- Botones generados dinámicamente según modo reps o segundos -->
+        </div>
+
+        <!-- Campos opcionales: Peso/Carga y Nota -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-1">
+            <label for="weight-input" class="block text-xs font-medium text-slate-400 mb-1.5">
+              Peso (kg, opc.)
+            </label>
+            <input
+              id="weight-input"
+              type="number"
+              min="0"
+              max="1000"
+              step="0.5"
+              placeholder="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="note-input" class="block text-xs font-medium text-slate-400 mb-1.5">
+              Nota (opcional)
+            </label>
+            <input
+              id="note-input"
+              type="text"
+              maxlength="120"
+              placeholder="Ej. Pecho a la muralla, buen control"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+        </div>
+
+        <!-- Botón principal de guardar -->
+        <button
+          type="submit"
+          class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition"
+        >
+          Guardar en mi registro
+        </button>
+      </form>
+
+      <!-- Mensaje de retroalimentación no intrusivo -->
+      <div
+        id="feedback-toast"
+        class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center justify-between"
+      >
+        <span id="feedback-text">Registro guardado.</span>
+        <span class="text-emerald-400/80">✓</span>
+      </div>
+    </section>
+
+    <!-- Resumen rápido del día -->
+    <section class="grid grid-cols-3 gap-2.5 mb-6">
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+        <p class="text-[11px] text-slate-400 font-medium">Registros hoy</p>
+        <p id="stat-today-count" class="text-xl font-bold text-white mt-0.5">0</p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+        <p class="text-[11px] text-slate-400 font-medium">Reps hoy</p>
+        <p id="stat-today-reps" class="text-xl font-bold text-emerald-400 mt-0.5">0</p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+        <p class="text-[11px] text-slate-400 font-medium">Tiempo hoy</p>
+        <p id="stat-today-seconds" class="text-xl font-bold text-sky-400 mt-0.5">0s</p>
+      </div>
+    </section>
+
+    <!-- Historial cronológico y filtros -->
+    <section>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="text-base font-semibold text-white">Historial de sesiones</h2>
+        <button
+          id="btn-clear-all"
+          type="button"
+          class="hidden text-xs text-rose-400 hover:text-rose-300 font-medium px-2.5 py-1.5 rounded-lg hover:bg-rose-500/10 transition"
+        >
+          Borrar todo
+        </button>
+      </div>
+
+      <!-- Barra de filtros rápidos -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
+        <button
+          type="button"
+          data-filter="all"
+          class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white text-slate-950 border-white"
+        >
+          Todos
+        </button>
+        <button
+          type="button"
+          data-filter="today"
+          class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+        >
+          Hoy
+        </button>
+        <button
+          type="button"
+          data-filter="reps"
+          class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+        >
+          Repeticiones
+        </button>
+        <button
+          type="button"
+          data-filter="seconds"
+          class="filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700"
+        >
+          Tiempo (seg)
+        </button>
+      </div>
+
+      <!-- Confirmación inline para borrar todo sin usar confirm() -->
+      <div
+        id="confirm-clear-box"
+        class="hidden mb-3 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <p class="text-xs text-rose-200 font-medium">
+          ¿Seguro que quieres eliminar todo tu historial guardado en este dispositivo?
+        </p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="btn-confirm-clear-yes"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold transition"
+          >
+            Sí, borrar
+          </button>
+          <button
+            id="btn-confirm-clear-no"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor de entradas del historial -->
+      <div id="history-list" class="space-y-2.5"></div>
+    </section>
   </div>
 
   <script>
-    const CLAVE_STORAGE = 'mi_registro_entrenamientos_v1';
-    const ejercicioInput = document.getElementById('ejercicio');
-    const tipoSelect = document.getElementById('tipo');
-    const cantidadInput = document.getElementById('cantidad');
-    const seriesInput = document.getElementById('series');
-    const guardarBtn = document.getElementById('guardarBtn');
-    const historialDiv = document.getElementById('historial');
+    /**
+     * Mi Registro — Aplicación web ligera para registrar entrenamientos.
+     * Persiste ejercicios y registros en localStorage para uso offline en móviles.
+     */
+    (function () {
+      const STORAGE_KEYS = {
+        EXERCISES: 'mi_registro_exercises_v1',
+        LOGS: 'mi_registro_logs_v1'
+      };
 
-    function obtenerRegistros() {
-      try {
-        return JSON.parse(localStorage.getItem(CLAVE_STORAGE)) || [];
-      } catch {
-        return [];
+      // Ejercicios iniciales predefinidos (incluye parado de manos en muralla en segundos)
+      const DEFAULT_EXERCISES = [
+        {
+          id: 'handstand-wall',
+          name: 'Parado de manos en la muralla',
+          defaultMetric: 'seconds'
+        },
+        {
+          id: 'pushups',
+          name: 'Flexiones de brazos',
+          defaultMetric: 'reps'
+        },
+        {
+          id: 'pullups',
+          name: 'Dominadas',
+          defaultMetric: 'reps'
+        },
+        {
+          id: 'squats',
+          name: 'Sentadillas',
+          defaultMetric: 'reps'
+        },
+        {
+          id: 'plank',
+          name: 'Plancha abdominal',
+          defaultMetric: 'seconds'
+        }
+      ];
+
+      // Estado de la aplicación en memoria
+      let exercises = [];
+      let logs = [];
+      let activeMetricMode = 'reps'; // 'reps' | 'seconds'
+      let newExerciseMetric = 'reps'; // 'reps' | 'seconds'
+      let activeFilter = 'all'; // 'all' | 'today' | 'reps' | 'seconds'
+      let toastTimeoutId = null;
+
+      // Referencias del DOM
+      const exerciseSelect = document.getElementById('exercise-select');
+      const modeRepsBtn = document.getElementById('mode-reps-btn');
+      const modeSecondsBtn = document.getElementById('mode-seconds-btn');
+      const setsInput = document.getElementById('sets-input');
+      const amountLabel = document.getElementById('amount-label');
+      const amountInput = document.getElementById('amount-input');
+      const weightInput = document.getElementById('weight-input');
+      const noteInput = document.getElementById('note-input');
+      const quickIncrementBar = document.getElementById('quick-increment-bar');
+      const logForm = document.getElementById('log-form');
+      const feedbackToast = document.getElementById('feedback-toast');
+      const feedbackText = document.getElementById('feedback-text');
+
+      const toggleNewExerciseBtn = document.getElementById('btn-toggle-new-exercise');
+      const closeNewExerciseBtn = document.getElementById('btn-close-new-exercise');
+      const newExercisePanel = document.getElementById('new-exercise-panel');
+      const newExerciseForm = document.getElementById('new-exercise-form');
+      const newExerciseNameInput = document.getElementById('new-exercise-name');
+      const newMetricBtns = document.querySelectorAll('.new-metric-btn');
+
+      const historyList = document.getElementById('history-list');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const clearAllBtn = document.getElementById('btn-clear-all');
+      const confirmClearBox = document.getElementById('confirm-clear-box');
+      const confirmClearYesBtn = document.getElementById('btn-confirm-clear-yes');
+      const confirmClearNoBtn = document.getElementById('btn-confirm-clear-no');
+
+      const statTodayCount = document.getElementById('stat-today-count');
+      const statTodayReps = document.getElementById('stat-today-reps');
+      const statTodaySeconds = document.getElementById('stat-today-seconds');
+      const currentDateBadge = document.getElementById('current-date-badge');
+
+      /**
+       * Obtiene la clave de fecha local YYYY-MM-DD para comparar registros del día.
+       */
+      function getLocalDateKey(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
       }
-    }
 
-    function guardarRegistros(lista) {
-      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(lista));
-    }
+      /**
+       * Formatea una marca de tiempo ISO en hora legible en español.
+       */
+      function formatTimestamp(isoString) {
+        try {
+          const date = new Date(isoString);
+          if (Number.isNaN(date.getTime())) return '';
+          const todayKey = getLocalDateKey(new Date());
+          const itemKey = getLocalDateKey(date);
+          const timeStr = date.toLocaleTimeString('es-CL', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
 
-    function renderizarHistorial() {
-      const registros = obtenerRegistros();
-      if (registros.length === 0) {
-        historialDiv.innerHTML = '<p>Aún no hay registros guardados.</p>';
-        return;
+          if (itemKey === todayKey) {
+            return `Hoy · ${timeStr}`;
+          }
+
+          const dateStr = date.toLocaleDateString('es-CL', {
+            day: 'numeric',
+            month: 'short'
+          });
+          return `${dateStr} · ${timeStr}`;
+        } catch (err) {
+          return '';
+        }
       }
-      historialDiv.innerHTML = registros
-        .map((item) => {
-          const unidad = item.tipo === 'segundos' ? 'seg' : 'reps';
-          return `<div class="registro">
-            <strong>${item.ejercicio}</strong><br>
-            ${item.series} series × ${item.cantidad} ${unidad} <small>(${item.fecha})</small>
-          </div>`;
-        })
-        .join('');
-    }
 
-    guardarBtn.addEventListener('click', () => {
-      const ejercicio = ejercicioInput.value.trim();
-      const cantidad = Number(cantidadInput.value);
-      const series = Number(seriesInput.value);
-      if (!ejercicio || cantidad <= 0 || series <= 0) return;
+      /**
+       * Carga ejercicios y registros desde localStorage de forma segura.
+       */
+      function loadState() {
+        try {
+          const savedExercises = localStorage.getItem(STORAGE_KEYS.EXERCISES);
+          if (savedExercises) {
+            const parsed = JSON.parse(savedExercises);
+            exercises = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_EXERCISES];
+          } else {
+            exercises = [...DEFAULT_EXERCISES];
+          }
+        } catch (err) {
+          exercises = [...DEFAULT_EXERCISES];
+        }
 
-      const registros = obtenerRegistros();
-      registros.unshift({
-        ejercicio,
-        tipo: tipoSelect.value,
-        cantidad,
-        series,
-        fecha: new Date().toLocaleDateString('es-CL')
+        try {
+          const savedLogs = localStorage.getItem(STORAGE_KEYS.LOGS);
+          if (savedLogs) {
+            const parsedLogs = JSON.parse(savedLogs);
+            logs = Array.isArray(parsedLogs) ? parsedLogs : [];
+          } else {
+            logs = [];
+          }
+        } catch (err) {
+          logs = [];
+        }
+      }
+
+      /**
+       * Guarda los ejercicios en localStorage.
+       */
+      function saveExercises() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
+        } catch (err) {
+          showFeedback('No se pudo guardar el ejercicio en el almacenamiento local.');
+        }
+      }
+
+      /**
+       * Guarda los registros en localStorage.
+       */
+      function saveLogs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+        } catch (err) {
+          showFeedback('No se pudo guardar el registro en el almacenamiento local.');
+        }
+      }
+
+      /**
+       * Muestra un mensaje temporal dentro de la interfaz.
+       */
+      function showFeedback(message) {
+        feedbackText.textContent = message;
+        feedbackToast.classList.remove('hidden');
+        if (toastTimeoutId) {
+          clearTimeout(toastTimeoutId);
+        }
+        toastTimeoutId = setTimeout(() => {
+          feedbackToast.classList.add('hidden');
+        }, 2600);
+      }
+
+      /**
+       * Actualiza la apariencia del selector de modo (Repeticiones o Tiempo en segundos)
+       * y regenera los botones de ajuste rápido.
+       */
+      function setMetricMode(mode) {
+        activeMetricMode = mode === 'seconds' ? 'seconds' : 'reps';
+
+        if (activeMetricMode === 'reps') {
+          modeRepsBtn.className =
+            'py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/15 border-emerald-400 text-emerald-300';
+          modeSecondsBtn.className =
+            'py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-600';
+          amountLabel.textContent = 'Repeticiones';
+          amountInput.placeholder = 'Ej. 10';
+        } else {
+          modeSecondsBtn.className =
+            'py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 bg-sky-500/15 border-sky-400 text-sky-300';
+          modeRepsBtn.className =
+            'py-3 px-3 rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-600';
+          amountLabel.textContent = 'Tiempo (segundos)';
+          amountInput.placeholder = 'Ej. 35';
+        }
+
+        renderQuickIncrementButtons();
+      }
+
+      /**
+       * Dibuja botones rápidos para sumar segundos o repeticiones al campo principal.
+       */
+      function renderQuickIncrementButtons() {
+        const increments = activeMetricMode === 'seconds' ? [5, 10, 15, 30] : [1, 5, 10, 15];
+        const suffix = activeMetricMode === 'seconds' ? 's' : '';
+
+        // Limpiar botones previos manteniendo la etiqueta
+        const labelNode = quickIncrementBar.firstElementChild;
+        quickIncrementBar.innerHTML = '';
+        if (labelNode) {
+          quickIncrementBar.appendChild(labelNode);
+        }
+
+        increments.forEach((delta) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `+${delta}${suffix}`;
+          btn.className =
+            'px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-xs font-semibold text-slate-200 transition';
+          btn.addEventListener('click', () => {
+            const currentVal = parseInt(amountInput.value, 10) || 0;
+            const nextVal = Math.max(1, currentVal + delta);
+            amountInput.value = String(nextVal);
+          });
+          quickIncrementBar.appendChild(btn);
+        });
+      }
+
+      /**
+       * Renderiza el selector de ejercicios y sincroniza el modo predeterminado del ejercicio elegido.
+       */
+      function renderExerciseSelect(selectedId = null) {
+        exerciseSelect.innerHTML = '';
+
+        exercises.forEach((ex) => {
+          const option = document.createElement('option');
+          option.value = ex.id;
+          const badge = ex.defaultMetric === 'seconds' ? ' (Tiempo · seg)' : ' (Reps)';
+          option.textContent = `${ex.name}${badge}`;
+          exerciseSelect.appendChild(option);
+        });
+
+        if (selectedId && exercises.some((e) => e.id === selectedId)) {
+          exerciseSelect.value = selectedId;
+        }
+
+        const currentExercise = exercises.find((e) => e.id === exerciseSelect.value);
+        if (currentExercise) {
+          setMetricMode(currentExercise.defaultMetric);
+        }
+      }
+
+      /**
+       * Actualiza las métricas resumidas del día actual.
+       */
+      function renderTodayStats() {
+        const todayKey = getLocalDateKey(new Date());
+        const todayLogs = logs.filter((item) => item.dateKey === todayKey);
+
+        let totalReps = 0;
+        let totalSeconds = 0;
+
+        todayLogs.forEach((item) => {
+          const sets = Number(item.sets) || 1;
+          const amount = Number(item.amount) || 0;
+          const volume = sets * amount;
+
+          if (item.metric === 'seconds') {
+            totalSeconds += volume;
+          } else {
+            totalReps += volume;
+          }
+        });
+
+        statTodayCount.textContent = String(todayLogs.length);
+        statTodayReps.textContent = String(totalReps);
+        statTodaySeconds.textContent = `${totalSeconds}s`;
+      }
+
+      /**
+       * Escapa texto básico para evitar inyección HTML al construir tarjetas.
+       */
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /**
+       * Renderiza el historial cronológico según el filtro activo.
+       */
+      function renderHistory() {
+        const todayKey = getLocalDateKey(new Date());
+
+        const filteredLogs = logs.filter((item) => {
+          if (activeFilter === 'today') return item.dateKey === todayKey;
+          if (activeFilter === 'reps') return item.metric === 'reps';
+          if (activeFilter === 'seconds') return item.metric === 'seconds';
+          return true;
+        });
+
+        clearAllBtn.classList.toggle('hidden', logs.length === 0);
+        if (logs.length === 0) {
+          confirmClearBox.classList.add('hidden');
+        }
+
+        if (filteredLogs.length === 0) {
+          historyList.innerHTML = `
+            <div class="p-6 rounded-2xl bg-slate-900/70 border border-dashed border-slate-800 text-center">
+              <p class="text-sm font-medium text-slate-300">No hay registros en este filtro.</p>
+              <p class="text-xs text-slate-500 mt-1">Anota un ejercicio arriba para comenzar tu sesión.</p>
+            </div>
+          `;
+          return;
+        }
+
+        historyList.innerHTML = filteredLogs
+          .map((item) => {
+            const isSeconds = item.metric === 'seconds';
+            const sets = Number(item.sets) || 1;
+            const amount = Number(item.amount) || 0;
+            const unitLabel = isSeconds ? 'seg' : 'reps';
+            const metricBadgeClass = isSeconds
+              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+
+            const setsSummary =
+              sets > 1
+                ? `${sets} series × ${amount} ${unitLabel} <span class="text-slate-400 font-normal">(${sets * amount} ${unitLabel} total)</span>`
+                : `1 serie × ${amount} ${unitLabel}`;
+
+            const weightPart =
+              item.weight && Number(item.weight) > 0
+                ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-medium">${escapeHTML(item.weight)} kg</span>`
+                : '';
+
+            const notePart = item.note
+              ? `<p class="text-xs text-slate-400 mt-2 break-words">${escapeHTML(item.note)}</p>`
+              : '';
+
+            return `
+              <article class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${metricBadgeClass}">
+                      ${isSeconds ? 'Tiempo (seg)' : 'Repeticiones'}
+                    </span>
+                    <span class="text-xs text-slate-500">${escapeHTML(formatTimestamp(item.createdAt))}</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-semibold text-white truncate">
+                    ${escapeHTML(item.exerciseName)}
+                  </h3>
+                  <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <p class="text-sm font-semibold text-slate-200">${setsSummary}</p>
+                    ${weightPart}
+                  </div>
+                  ${notePart}
+                </div>
+                <button
+                  type="button"
+                  data-delete-id="${escapeHTML(item.id)}"
+                  aria-label="Eliminar registro de ${escapeHTML(item.exerciseName)}"
+                  class="shrink-0 p-2 rounded-xl text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 transition text-xs font-medium"
+                >
+                  Eliminar
+                </button>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Asignar eventos de eliminación individual
+        historyList.querySelectorAll('[data-delete-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idToDelete = btn.getAttribute('data-delete-id');
+            logs = logs.filter((entry) => entry.id !== idToDelete);
+            saveLogs();
+            renderTodayStats();
+            renderHistory();
+            showFeedback('Registro eliminado.');
+          });
+        });
+      }
+
+      /**
+       * Actualiza el estado visual de los botones de filtro.
+       */
+      function updateFilterButtons() {
+        filterBtns.forEach((btn) => {
+          const isActive = btn.getAttribute('data-filter') === activeFilter;
+          btn.className = isActive
+            ? 'filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-white text-slate-950 border-white'
+            : 'filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700';
+        });
+      }
+
+      /**
+       * Configura los botones de tipo de medición dentro del creador de ejercicios.
+       */
+      function updateNewExerciseMetricButtons() {
+        newMetricBtns.forEach((btn) => {
+          const metric = btn.getAttribute('data-new-metric');
+          const active = metric === newExerciseMetric;
+          if (active) {
+            btn.className =
+              metric === 'seconds'
+                ? 'new-metric-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition bg-sky-500/15 border-sky-400 text-sky-300'
+                : 'new-metric-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition bg-emerald-500/15 border-emerald-400 text-emerald-300';
+          } else {
+            btn.className =
+              'new-metric-btn py-2.5 px-3 rounded-xl border text-xs font-semibold transition bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-600';
+          }
+        });
+      }
+
+      // --- Eventos de interacción ---
+
+      exerciseSelect.addEventListener('change', () => {
+        const chosen = exercises.find((e) => e.id === exerciseSelect.value);
+        if (chosen) {
+          setMetricMode(chosen.defaultMetric);
+        }
       });
-      guardarRegistros(registros);
-      renderizarHistorial();
-    });
 
-    renderizarHistorial();
+      modeRepsBtn.addEventListener('click', () => setMetricMode('reps'));
+      modeSecondsBtn.addEventListener('click', () => setMetricMode('seconds'));
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.error('Error al registrar Service Worker:', err);
+      // Guardar un nuevo registro de entrenamiento
+      logForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const selectedExercise = exercises.find((e) => e.id === exerciseSelect.value);
+        const sets = parseInt(setsInput.value, 10);
+        const amount = parseInt(amountInput.value, 10);
+        const weightRaw = weightInput.value.trim();
+        const weight = weightRaw !== '' ? parseFloat(weightRaw) : null;
+        const note = noteInput.value.trim();
+
+        if (!selectedExercise || Number.isNaN(sets) || sets < 1 || Number.isNaN(amount) || amount < 1) {
+          showFeedback('Revisa las series y el valor ingresado.');
+          return;
+        }
+
+        const now = new Date();
+        const newEntry = {
+          id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          exerciseId: selectedExercise.id,
+          exerciseName: selectedExercise.name,
+          metric: activeMetricMode,
+          sets,
+          amount,
+          weight: weight !== null && !Number.isNaN(weight) && weight > 0 ? weight : null,
+          note,
+          createdAt: now.toISOString(),
+          dateKey: getLocalDateKey(now)
+        };
+
+        logs.unshift(newEntry);
+        saveLogs();
+
+        // Limpiar cantidad/nota para anotar rápidamente la siguiente serie o ejercicio
+        amountInput.value = '';
+        noteInput.value = '';
+        renderTodayStats();
+        renderHistory();
+
+        const unitText = activeMetricMode === 'seconds' ? 'seg' : 'reps';
+        showFeedback(`Guardado: ${selectedExercise.name} (${sets}×${amount} ${unitText})`);
+      });
+
+      // Mostrar / ocultar panel de nuevo ejercicio
+      toggleNewExerciseBtn.addEventListener('click', () => {
+        const isHidden = newExercisePanel.classList.contains('hidden');
+        newExercisePanel.classList.toggle('hidden', !isHidden);
+        toggleNewExerciseBtn.setAttribute('aria-expanded', String(isHidden));
+        if (isHidden) {
+          newExerciseNameInput.focus();
+        }
+      });
+
+      closeNewExerciseBtn.addEventListener('click', () => {
+        newExercisePanel.classList.add('hidden');
+        toggleNewExerciseBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      newMetricBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          newExerciseMetric = btn.getAttribute('data-new-metric') || 'reps';
+          updateNewExerciseMetricButtons();
         });
       });
-    }
+
+      // Crear y seleccionar un nuevo ejercicio personalizado
+      newExerciseForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const cleanName = newExerciseNameInput.value.trim();
+        if (!cleanName) return;
+
+        const created = {
+          id: `ex-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          name: cleanName,
+          defaultMetric: newExerciseMetric
+        };
+
+        exercises.push(created);
+        saveExercises();
+        renderExerciseSelect(created.id);
+
+        newExerciseNameInput.value = '';
+        newExerciseMetric = 'reps';
+        updateNewExerciseMetricButtons();
+        newExercisePanel.classList.add('hidden');
+        toggleNewExerciseBtn.setAttribute('aria-expanded', 'false');
+
+        showFeedback(`Ejercicio "${created.name}" agregado.`);
+      });
+
+      // Filtros del historial
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          updateFilterButtons();
+          renderHistory();
+        });
+      });
+
+      // Borrar historial con confirmación dentro de la página
+      clearAllBtn.addEventListener('click', () => {
+        confirmClearBox.classList.remove('hidden');
+      });
+
+      confirmClearNoBtn.addEventListener('click', () => {
+        confirmClearBox.classList.add('hidden');
+      });
+
+      confirmClearYesBtn.addEventListener('click', () => {
+        logs = [];
+        saveLogs();
+        confirmClearBox.classList.add('hidden');
+        renderTodayStats();
+        renderHistory();
+        showFeedback('Historial eliminado.');
+      });
+
+      // Inicialización
+      function init() {
+        const now = new Date();
+        currentDateBadge.textContent = now.toLocaleDateString('es-CL', {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short'
+        });
+
+        loadState();
+        renderExerciseSelect('handstand-wall');
+        updateNewExerciseMetricButtons();
+        updateFilterButtons();
+        renderTodayStats();
+        renderHistory();
+      }
+
+      init();
+    })();
   </script>
 </body>
 </html>
