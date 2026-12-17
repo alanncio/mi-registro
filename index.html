@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
   <title>Mi Registro — Entrenamientos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +23,6 @@
     };
   </script>
   <style>
-    /* Ajustes suaves para evitar saltos táctiles en móviles */
     body {
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
@@ -33,9 +34,7 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Contenedor principal centrado y adaptado a móviles -->
   <div class="max-w-xl mx-auto px-4 pb-24 pt-5">
-    <!-- Encabezado de la aplicación -->
     <header class="mb-5">
       <div class="flex items-center justify-between gap-3">
         <div>
@@ -58,7 +57,6 @@
         </button>
       </div>
 
-      <!-- Aviso breve para agregar a pantalla de inicio -->
       <div class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800/90 text-xs text-slate-400 flex items-start gap-2.5">
         <span class="text-emerald-400 font-bold mt-0.5">i</span>
         <p>
@@ -67,7 +65,6 @@
       </div>
     </header>
 
-    <!-- Panel colapsable para crear un nuevo ejercicio personalizado -->
     <section
       id="new-exercise-panel"
       class="hidden mb-5 p-4 rounded-2xl bg-slate-900 border border-slate-800 shadow-lg"
@@ -124,7 +121,6 @@
       </form>
     </section>
 
-    <!-- Formulario principal de registro rápido de serie/ejercicio -->
     <section class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl mb-6">
       <div class="flex items-center justify-between mb-3.5">
         <h2 class="text-base font-semibold text-white">Registrar ahora</h2>
@@ -132,7 +128,6 @@
       </div>
 
       <form id="log-form" class="space-y-4">
-        <!-- Selector de ejercicio -->
         <div>
           <label for="exercise-select" class="block text-xs font-medium text-slate-300 mb-1.5">
             Ejercicio
@@ -143,7 +138,6 @@
           ></select>
         </div>
 
-        <!-- Selector de modo: Repeticiones vs Tiempo (seg) -->
         <div>
           <span class="block text-xs font-medium text-slate-300 mb-1.5">
             ¿Cómo quieres anotar este registro?
@@ -166,7 +160,6 @@
           </div>
         </div>
 
-        <!-- Series y cantidad (Repeticiones o Segundos) -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="sets-input" class="block text-xs font-medium text-slate-300 mb-1.5">
@@ -201,13 +194,10 @@
           </div>
         </div>
 
-        <!-- Atajos rápidos para sumar o ajustar valor según el modo -->
         <div id="quick-increment-bar" class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-slate-400 mr-1">Ajuste rápido:</span>
-          <!-- Botones generados dinámicamente según modo reps o segundos -->
         </div>
 
-        <!-- Campos opcionales: Peso/Carga y Nota -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-1">
             <label for="weight-input" class="block text-xs font-medium text-slate-400 mb-1.5">
@@ -238,7 +228,6 @@
           </div>
         </div>
 
-        <!-- Botón principal de guardar -->
         <button
           type="submit"
           class="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition"
@@ -247,7 +236,6 @@
         </button>
       </form>
 
-      <!-- Mensaje de retroalimentación no intrusivo -->
       <div
         id="feedback-toast"
         class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center justify-between"
@@ -257,7 +245,6 @@
       </div>
     </section>
 
-    <!-- Resumen rápido del día -->
     <section class="grid grid-cols-3 gap-2.5 mb-6">
       <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
         <p class="text-[11px] text-slate-400 font-medium">Registros hoy</p>
@@ -273,7 +260,6 @@
       </div>
     </section>
 
-    <!-- Historial cronológico y filtros -->
     <section>
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h2 class="text-base font-semibold text-white">Historial de sesiones</h2>
@@ -286,7 +272,6 @@
         </button>
       </div>
 
-      <!-- Barra de filtros rápidos -->
       <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3">
         <button
           type="button"
@@ -318,7 +303,6 @@
         </button>
       </div>
 
-      <!-- Confirmación inline para borrar todo sin usar confirm() -->
       <div
         id="confirm-clear-box"
         class="hidden mb-3 p-3.5 rounded-2xl bg-rose-950/60 border border-rose-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -344,23 +328,17 @@
         </div>
       </div>
 
-      <!-- Contenedor de entradas del historial -->
       <div id="history-list" class="space-y-2.5"></div>
     </section>
   </div>
 
   <script>
-    /**
-     * Mi Registro — Aplicación web ligera para registrar entrenamientos.
-     * Persiste ejercicios y registros en localStorage para uso offline en móviles.
-     */
     (function () {
       const STORAGE_KEYS = {
         EXERCISES: 'mi_registro_exercises_v1',
         LOGS: 'mi_registro_logs_v1'
       };
 
-      // Ejercicios iniciales predefinidos (incluye parado de manos en muralla en segundos)
       const DEFAULT_EXERCISES = [
         {
           id: 'handstand-wall',
@@ -389,15 +367,13 @@
         }
       ];
 
-      // Estado de la aplicación en memoria
       let exercises = [];
       let logs = [];
-      let activeMetricMode = 'reps'; // 'reps' | 'seconds'
-      let newExerciseMetric = 'reps'; // 'reps' | 'seconds'
-      let activeFilter = 'all'; // 'all' | 'today' | 'reps' | 'seconds'
+      let activeMetricMode = 'reps';
+      let newExerciseMetric = 'reps';
+      let activeFilter = 'all';
       let toastTimeoutId = null;
 
-      // Referencias del DOM
       const exerciseSelect = document.getElementById('exercise-select');
       const modeRepsBtn = document.getElementById('mode-reps-btn');
       const modeSecondsBtn = document.getElementById('mode-seconds-btn');
@@ -430,9 +406,6 @@
       const statTodaySeconds = document.getElementById('stat-today-seconds');
       const currentDateBadge = document.getElementById('current-date-badge');
 
-      /**
-       * Obtiene la clave de fecha local YYYY-MM-DD para comparar registros del día.
-       */
       function getLocalDateKey(date = new Date()) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -440,9 +413,6 @@
         return `${year}-${month}-${day}`;
       }
 
-      /**
-       * Formatea una marca de tiempo ISO en hora legible en español.
-       */
       function formatTimestamp(isoString) {
         try {
           const date = new Date(isoString);
@@ -468,9 +438,6 @@
         }
       }
 
-      /**
-       * Carga ejercicios y registros desde localStorage de forma segura.
-       */
       function loadState() {
         try {
           const savedExercises = localStorage.getItem(STORAGE_KEYS.EXERCISES);
@@ -497,9 +464,6 @@
         }
       }
 
-      /**
-       * Guarda los ejercicios en localStorage.
-       */
       function saveExercises() {
         try {
           localStorage.setItem(STORAGE_KEYS.EXERCISES, JSON.stringify(exercises));
@@ -508,9 +472,6 @@
         }
       }
 
-      /**
-       * Guarda los registros en localStorage.
-       */
       function saveLogs() {
         try {
           localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
@@ -519,9 +480,6 @@
         }
       }
 
-      /**
-       * Muestra un mensaje temporal dentro de la interfaz.
-       */
       function showFeedback(message) {
         feedbackText.textContent = message;
         feedbackToast.classList.remove('hidden');
@@ -533,10 +491,6 @@
         }, 2600);
       }
 
-      /**
-       * Actualiza la apariencia del selector de modo (Repeticiones o Tiempo en segundos)
-       * y regenera los botones de ajuste rápido.
-       */
       function setMetricMode(mode) {
         activeMetricMode = mode === 'seconds' ? 'seconds' : 'reps';
 
@@ -559,14 +513,10 @@
         renderQuickIncrementButtons();
       }
 
-      /**
-       * Dibuja botones rápidos para sumar segundos o repeticiones al campo principal.
-       */
       function renderQuickIncrementButtons() {
         const increments = activeMetricMode === 'seconds' ? [5, 10, 15, 30] : [1, 5, 10, 15];
         const suffix = activeMetricMode === 'seconds' ? 's' : '';
 
-        // Limpiar botones previos manteniendo la etiqueta
         const labelNode = quickIncrementBar.firstElementChild;
         quickIncrementBar.innerHTML = '';
         if (labelNode) {
@@ -588,9 +538,6 @@
         });
       }
 
-      /**
-       * Renderiza el selector de ejercicios y sincroniza el modo predeterminado del ejercicio elegido.
-       */
       function renderExerciseSelect(selectedId = null) {
         exerciseSelect.innerHTML = '';
 
@@ -612,9 +559,6 @@
         }
       }
 
-      /**
-       * Actualiza las métricas resumidas del día actual.
-       */
       function renderTodayStats() {
         const todayKey = getLocalDateKey(new Date());
         const todayLogs = logs.filter((item) => item.dateKey === todayKey);
@@ -639,9 +583,6 @@
         statTodaySeconds.textContent = `${totalSeconds}s`;
       }
 
-      /**
-       * Escapa texto básico para evitar inyección HTML al construir tarjetas.
-       */
       function escapeHTML(str) {
         return String(str || '')
           .replace(/&/g, '&amp;')
@@ -651,9 +592,6 @@
           .replace(/'/g, '&#39;');
       }
 
-      /**
-       * Renderiza el historial cronológico según el filtro activo.
-       */
       function renderHistory() {
         const todayKey = getLocalDateKey(new Date());
 
@@ -734,7 +672,6 @@
           })
           .join('');
 
-        // Asignar eventos de eliminación individual
         historyList.querySelectorAll('[data-delete-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const idToDelete = btn.getAttribute('data-delete-id');
@@ -747,9 +684,6 @@
         });
       }
 
-      /**
-       * Actualiza el estado visual de los botones de filtro.
-       */
       function updateFilterButtons() {
         filterBtns.forEach((btn) => {
           const isActive = btn.getAttribute('data-filter') === activeFilter;
@@ -759,9 +693,6 @@
         });
       }
 
-      /**
-       * Configura los botones de tipo de medición dentro del creador de ejercicios.
-       */
       function updateNewExerciseMetricButtons() {
         newMetricBtns.forEach((btn) => {
           const metric = btn.getAttribute('data-new-metric');
@@ -778,8 +709,6 @@
         });
       }
 
-      // --- Eventos de interacción ---
-
       exerciseSelect.addEventListener('change', () => {
         const chosen = exercises.find((e) => e.id === exerciseSelect.value);
         if (chosen) {
@@ -790,7 +719,6 @@
       modeRepsBtn.addEventListener('click', () => setMetricMode('reps'));
       modeSecondsBtn.addEventListener('click', () => setMetricMode('seconds'));
 
-      // Guardar un nuevo registro de entrenamiento
       logForm.addEventListener('submit', (event) => {
         event.preventDefault();
 
@@ -823,7 +751,6 @@
         logs.unshift(newEntry);
         saveLogs();
 
-        // Limpiar cantidad/nota para anotar rápidamente la siguiente serie o ejercicio
         amountInput.value = '';
         noteInput.value = '';
         renderTodayStats();
@@ -833,7 +760,6 @@
         showFeedback(`Guardado: ${selectedExercise.name} (${sets}×${amount} ${unitText})`);
       });
 
-      // Mostrar / ocultar panel de nuevo ejercicio
       toggleNewExerciseBtn.addEventListener('click', () => {
         const isHidden = newExercisePanel.classList.contains('hidden');
         newExercisePanel.classList.toggle('hidden', !isHidden);
@@ -855,7 +781,6 @@
         });
       });
 
-      // Crear y seleccionar un nuevo ejercicio personalizado
       newExerciseForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const cleanName = newExerciseNameInput.value.trim();
@@ -880,7 +805,6 @@
         showFeedback(`Ejercicio "${created.name}" agregado.`);
       });
 
-      // Filtros del historial
       filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           activeFilter = btn.getAttribute('data-filter') || 'all';
@@ -889,7 +813,6 @@
         });
       });
 
-      // Borrar historial con confirmación dentro de la página
       clearAllBtn.addEventListener('click', () => {
         confirmClearBox.classList.remove('hidden');
       });
@@ -907,7 +830,6 @@
         showFeedback('Historial eliminado.');
       });
 
-      // Inicialización
       function init() {
         const now = new Date();
         currentDateBadge.textContent = now.toLocaleDateString('es-CL', {
@@ -925,7 +847,16 @@
       }
 
       init();
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.error('Error al registrar Service Worker:', err);
+          });
+        });
+      }
     })();
   </script>
 </body>
 </html>
+
