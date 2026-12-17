@@ -1,1 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Registro</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 1rem;
+    }
+    input, select {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    button {
+      margin-top: 14px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .registro {
+      border-bottom: 1px solid #334155;
+      padding: 10px 0;
+    }
+    .registro:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Mi Registro</h2>
 
+  <div class="card">
+    <label for="ejercicio">Ejercicio</label>
+    <input id="ejercicio" type="text" value="Parado de manos en la muralla">
+
+    <label for="tipo">Medir por</label>
+    <select id="tipo">
+      <option value="segundos">Tiempo (segundos)</option>
+      <option value="repeticiones">Repeticiones</option>
+    </select>
+
+    <label for="cantidad">Cantidad (segundos o repeticiones)</label>
+    <input id="cantidad" type="number" min="1" value="30">
+
+    <label for="series">Series</label>
+    <input id="series" type="number" min="1" value="3">
+
+    <button id="guardarBtn" type="button">Guardar registro</button>
+  </div>
+
+  <div class="card">
+    <h3>Historial</h3>
+    <div id="historial"></div>
+  </div>
+
+  <script>
+    const CLAVE_STORAGE = 'mi_registro_entrenamientos_v1';
+    const ejercicioInput = document.getElementById('ejercicio');
+    const tipoSelect = document.getElementById('tipo');
+    const cantidadInput = document.getElementById('cantidad');
+    const seriesInput = document.getElementById('series');
+    const guardarBtn = document.getElementById('guardarBtn');
+    const historialDiv = document.getElementById('historial');
+
+    function obtenerRegistros() {
+      try {
+        return JSON.parse(localStorage.getItem(CLAVE_STORAGE)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarRegistros(lista) {
+      localStorage.setItem(CLAVE_STORAGE, JSON.stringify(lista));
+    }
+
+    function renderizarHistorial() {
+      const registros = obtenerRegistros();
+      if (registros.length === 0) {
+        historialDiv.innerHTML = '<p>Aún no hay registros guardados.</p>';
+        return;
+      }
+      historialDiv.innerHTML = registros
+        .map((item) => {
+          const unidad = item.tipo === 'segundos' ? 'seg' : 'reps';
+          return `<div class="registro">
+            <strong>${item.ejercicio}</strong><br>
+            ${item.series} series × ${item.cantidad} ${unidad} <small>(${item.fecha})</small>
+          </div>`;
+        })
+        .join('');
+    }
+
+    guardarBtn.addEventListener('click', () => {
+      const ejercicio = ejercicioInput.value.trim();
+      const cantidad = Number(cantidadInput.value);
+      const series = Number(seriesInput.value);
+      if (!ejercicio || cantidad <= 0 || series <= 0) return;
+
+      const registros = obtenerRegistros();
+      registros.unshift({
+        ejercicio,
+        tipo: tipoSelect.value,
+        cantidad,
+        series,
+        fecha: new Date().toLocaleDateString('es-CL')
+      });
+      guardarRegistros(registros);
+      renderizarHistorial();
+    });
+
+    renderizarHistorial();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('Error al registrar Service Worker:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
