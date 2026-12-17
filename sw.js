@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-registro-v1';
+const CACHE_NAME = 'mi-registro-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
